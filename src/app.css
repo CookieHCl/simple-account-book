@@ -16,7 +16,7 @@
   --toast: #23252c;
   --toast-action: #aab1ff;
   --shadow: 0 1px 2px rgb(20 24 40 / 0.04), 0 2px 12px rgb(20 24 40 / 0.04);
-  --amount-w: 7.4em;
+  --amount-max: 7.4em; /* amount fields never grow past this */
   --footer-h: 74px;
 
   font-family:
@@ -264,7 +264,8 @@ button:disabled {
 
 .row .money.amount {
   flex: none;
-  width: var(--amount-w);
+  /* --amount-ch is set on the plan card from the widest amount; +4px of slack for the caret */
+  width: min(calc(var(--amount-ch, 6.6) * 1ch + 24px), var(--amount-max));
   padding: 9px 10px;
   border: 0;
   border-radius: 10px;
@@ -487,7 +488,6 @@ button:disabled {
 
 .folder-sum {
   flex: none;
-  max-width: var(--amount-w);
   padding-right: 10px;
   font-weight: 700;
   text-align: right;
@@ -790,7 +790,7 @@ button:disabled {
 
 @media (max-width: 370px) {
   :root {
-    --amount-w: 6.9em;
+    --amount-max: 6.9em;
   }
 
   .app {

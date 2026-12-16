@@ -6,8 +6,20 @@
   import MoneyInput from './lib/MoneyInput.svelte';
   import Sheet from './lib/Sheet.svelte';
   import { drag } from './lib/dnd.svelte';
-  import { formatMoney } from './lib/money';
-  import { addFolder, addItem, budget, dismissToast, displayName, locate, save, totalOf, totals, ui } from './lib/store.svelte';
+  import { formatMoney, moneyWidthCh } from './lib/money';
+  import {
+    addFolder,
+    addItem,
+    budget,
+    dismissToast,
+    displayName,
+    locate,
+    save,
+    totalOf,
+    totals,
+    ui,
+    widestAmount,
+  } from './lib/store.svelte';
 
   // Persist every change.
   $effect(() => save());
@@ -18,6 +30,10 @@
   const status = $derived(
     !started ? '' : remaining > 0 ? '남음' : remaining < 0 ? '초과' : '딱 맞아요',
   );
+
+  // All amount fields share one width: as wide as the widest amount needs (room for
+  // "000,000" at least), so they line up without taking space from the names.
+  const amountCh = $derived(Math.max(moneyWidthCh(100_000), widestAmount(budget.entries)));
 
   function closeMenu() {
     ui.menuOpen = false;
@@ -40,7 +56,7 @@
     </div>
   </section>
 
-  <section class="card plan" aria-labelledby="plan-title">
+  <section class="card plan" aria-labelledby="plan-title" style:--amount-ch={amountCh}>
     <div class="plan-head">
       <h2 id="plan-title">지출</h2>
       {#if budget.entries.length > 0}
