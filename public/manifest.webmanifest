@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "월급 가계부",
+  "name": "급여 가계부",
   "short_name": "가계부",
-  "description": "월급을 적고, 쓸 곳에 나눠 담는 간단한 가계부",
+  "description": "급여를 적고, 지출 항목에 나눠 담는 간단한 가계부",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

@@ -6,37 +6,20 @@
   import Icon from './lib/Icon.svelte';
   import MoneyInput from './lib/MoneyInput.svelte';
   import Sheet from './lib/Sheet.svelte';
+  import { drag } from './lib/dnd.svelte';
   import { formatMoney } from './lib/money';
-  import {
-    addFolder,
-    addItem,
-    budget,
-    dismissToast,
-    exampleBudget,
-    locate,
-    save,
-    totals,
-    ui,
-    withUndo,
-  } from './lib/store.svelte';
+  import { addFolder, addItem, budget, dismissToast, displayName, locate, save, totalOf, totals, ui } from './lib/store.svelte';
 
   // Persist every change.
   $effect(() => save());
 
   const menuLoc = $derived(ui.menu?.kind === 'entry' ? locate(ui.menu.id) : null);
+  const dragged = $derived(drag.id ? locate(drag.id)?.entry : undefined);
   const remaining = $derived(totals.remaining);
   const started = $derived(budget.salary !== 0 || budget.entries.length > 0);
   const status = $derived(
     !started ? '' : remaining > 0 ? '남음' : remaining < 0 ? '초과' : '딱 맞아요',
   );
-
-  function fillExample() {
-    withUndo('예시를 채웠어요', () => {
-      const example = exampleBudget();
-      if (budget.salary === 0) budget.salary = example.salary;
-      budget.entries = example.entries;
-    });
-  }
 
   function closeMenu() {
     ui.menu = null;
@@ -45,14 +28,14 @@
 
 <div class="app">
   <header class="top">
-    <h1>월급 가계부</h1>
+    <h1>급여 가계부</h1>
     <button class="icon-btn" aria-label="설정 및 백업" onclick={() => (ui.menu = { kind: 'app' })}>
       <Icon name="more" size={22} />
     </button>
   </header>
 
   <section class="card salary">
-    <label for="salary">이번 달 월급</label>
+    <label for="salary">급여</label>
     <div class="salary-field">
       <MoneyInput id="salary" placeholder="0" bind:value={budget.salary} />
       <span class="unit">원</span>
@@ -61,7 +44,7 @@
 
   <section class="card plan" aria-labelledby="plan-title">
     <div class="plan-head">
-      <h2 id="plan-title">쓸 곳</h2>
+      <h2 id="plan-title">지출</h2>
       {#if budget.entries.length > 0}
         <span class="plan-sum">합계 <strong class:negative={totals.allocated < 0}>{formatMoney(totals.allocated)}</strong>원</span>
       {/if}
@@ -69,13 +52,16 @@
 
     {#if budget.entries.length === 0}
       <div class="empty">
-        <p class="empty-title">아직 쓸 곳이 없어요</p>
+        <p class="empty-title">아직 지출 항목이 없어요</p>
         <p>
           아래 버튼으로 항목이나 폴더를 추가하세요. 폴더 금액은 안에 든 항목의 합이에요.
           항목 옆 <span class="inline-icon"><Icon name="fill" size={14} /></span> 버튼을 누르면 남은 금액이 그
           항목에 전부 들어가요.
         </p>
-        <button class="link-btn" onclick={fillExample}>예시로 채워 보기</button>
+        <p>
+          <span class="inline-icon plain"><Icon name="grip" size={14} /></span>를 끌어서 순서를 바꾸거나, 폴더 위에
+          놓아 폴더 안에 넣을 수 있어요.
+        </p>
       </div>
     {:else}
       <div class="entries">
@@ -98,12 +84,47 @@
         {#if status}<span class="chip">{status}</span>{/if}
       </div>
       <div class="remain-detail">
-        월급 {formatMoney(budget.salary)} − 쓸 곳 {formatMoney(totals.allocated)}
+        급여 {formatMoney(budget.salary)} − 지출 {formatMoney(totals.allocated)}
       </div>
     </div>
     <output class="remain-value" aria-live="polite">{formatMoney(remaining)}<small>원</small></output>
   </div>
 </footer>
+
+{#if dragged}
+  {@const total = totalOf(dragged)}
+  <div
+    class="drag-ghost"
+    style:top="{drag.ghost.top}px"
+    style:left="{drag.ghost.left}px"
+    style:width="{drag.ghost.width}px"
+    aria-hidden="true"
+  >
+    <Icon name="grip" size={18} />
+    {#if dragged.type === 'folder'}<Icon name="folder" size={18} />{/if}
+    <span class="truncate">{displayName(dragged)}</span>
+    <span class="ghost-amount" class:negative={total < 0}>{formatMoney(total)}</span>
+  </div>
+{/if}
+{#if drag.intoBox}
+  <div
+    class="drop-into-box"
+    style:top="{drag.intoBox.top}px"
+    style:left="{drag.intoBox.left}px"
+    style:width="{drag.intoBox.width}px"
+    style:height="{drag.intoBox.height}px"
+    aria-hidden="true"
+  ></div>
+{/if}
+{#if drag.line}
+  <div
+    class="drop-line"
+    style:top="{drag.line.top}px"
+    style:left="{drag.line.left}px"
+    style:width="{drag.line.width}px"
+    aria-hidden="true"
+  ></div>
+{/if}
 
 <div class="toast-wrap">
   {#if ui.toast}

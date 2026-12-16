@@ -189,49 +189,29 @@ export function moveBy(id: string, delta: -1 | 1) {
   loc.list.splice(to, 0, entry);
 }
 
-/** Moves an entry to the end of a folder (or of the top level when folderId is null). */
-export function moveInto(id: string, folderId: string | null) {
+/**
+ * Moves an entry so it ends up at `index` of a folder's children (or of the top
+ * level when ownerId is null). `index` counts positions as they are before the move.
+ */
+export function moveEntry(id: string, ownerId: string | null, index: number) {
   const loc = locate(id);
   if (!loc) return;
   let target: Entry[] = budget.entries;
-  if (folderId) {
-    const dest = locate(folderId);
-    if (!dest || dest.entry.type !== 'folder') return;
-    target = dest.entry.children;
-    dest.entry.open = true;
+  if (ownerId) {
+    // never into itself or anything inside it
+    if (loc.entry.type === 'folder' && (ownerId === id || locate(ownerId, loc.entry.children))) return;
+    const owner = locate(ownerId);
+    if (!owner || owner.entry.type !== 'folder') return;
+    target = owner.entry.children;
   }
+  const sameList = (loc.parent?.id ?? null) === ownerId;
+  let to = index;
+  if (sameList && loc.index < index) to--;
+  if (sameList && to === loc.index) return;
   const [entry] = loc.list.splice(loc.index, 1);
-  target.push(entry);
-}
-
-export interface FolderOption {
-  folder: Folder;
-  depth: number;
-}
-
-/** Every folder an entry could be moved into: not itself and not inside itself. */
-export function folderOptions(excludeId: string, list: Entry[] = budget.entries, depth = 0): FolderOption[] {
-  const out: FolderOption[] = [];
-  for (const e of list) {
-    if (e.type !== 'folder' || e.id === excludeId) continue;
-    out.push({ folder: e, depth });
-    out.push(...folderOptions(excludeId, e.children, depth + 1));
-  }
-  return out;
+  target.splice(to, 0, entry);
 }
 
 export function displayName(entry: Entry): string {
   return entry.name.trim() || (entry.type === 'folder' ? '이름 없는 폴더' : '이름 없는 항목');
-}
-
-export function exampleBudget(): Budget {
-  const item = (name: string, amount: number): Item => ({ id: newId(), type: 'item', name, amount });
-  const folder = (name: string, children: Entry[]): Folder => ({ id: newId(), type: 'folder', name, open: true, children });
-  return {
-    salary: 4_000_000,
-    entries: [
-      folder('필수 자동이체', [item('주택청약', 300_000), item('가족통장', 200_000)]),
-      folder('필수 생활비', [item('교통비', 500_000), item('병원비', 300_000), item('헌금', 200_000)]),
-    ],
-  };
 }

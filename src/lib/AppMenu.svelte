@@ -10,7 +10,7 @@
 
   async function exportBackup() {
     const date = new Date().toLocaleDateString('sv-SE'); // YYYY-MM-DD
-    const name = `월급가계부-${date}.json`;
+    const name = `급여가계부-${date}.json`;
     const json = JSON.stringify({ app: 'simple-account-book', version: 1, ...budget }, null, 2);
     const file = new File([json], name, { type: 'application/json' });
     close();
@@ -59,7 +59,7 @@
 
 <div class="sheet-head">
   <div>
-    <div class="sheet-title">월급 가계부</div>
+    <div class="sheet-title">급여 가계부</div>
     <div class="sheet-sub">데이터는 이 기기의 브라우저에만 저장돼요</div>
   </div>
 </div>

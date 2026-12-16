@@ -1,7 +1,9 @@
 <script lang="ts">
+  import DragHandle from './DragHandle.svelte';
   import EntryList from './EntryList.svelte';
   import Icon from './Icon.svelte';
   import ItemRow from './ItemRow.svelte';
+  import { drag } from './dnd.svelte';
   import { formatMoney } from './money';
   import { addItem, countItems, displayName, nameInputId, totalOf, ui } from './store.svelte';
   import type { Entry } from './types';
@@ -14,8 +16,9 @@
     <ItemRow item={entry} />
   {:else}
     {@const total = totalOf(entry)}
-    <div class="folder" class:open={entry.open}>
-      <div class="row folder-row">
+    <div class="folder" class:open={entry.open} class:dragging={drag.id === entry.id} data-block={entry.id}>
+      <div class="row folder-row" class:drop-into={drag.intoId === entry.id} data-head={entry.id}>
+        <DragHandle id={entry.id} label={displayName(entry)} />
         <button
           class="icon-btn chevron"
           aria-expanded={entry.open}
@@ -50,7 +53,7 @@
       {#if entry.open}
         <div class="children">
           <EntryList entries={entry.children} />
-          <button class="add-inline" onclick={() => addItem(entry.children)}>
+          <button class="add-inline" data-list-end={entry.id} onclick={() => addItem(entry.children)}>
             <Icon name="plus" size={16} /> 항목 추가
           </button>
         </div>

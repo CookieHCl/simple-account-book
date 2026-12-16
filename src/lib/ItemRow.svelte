@@ -1,6 +1,8 @@
 <script lang="ts">
+  import DragHandle from './DragHandle.svelte';
   import Icon from './Icon.svelte';
   import MoneyInput from './MoneyInput.svelte';
+  import { drag } from './dnd.svelte';
   import { formatDelta, formatMoney } from './money';
   import { displayName, nameInputId, totals, ui, withUndo } from './store.svelte';
   import type { Item } from './types';
@@ -25,7 +27,8 @@
   }
 </script>
 
-<div class="row item-row">
+<div class="row item-row" data-block={item.id} data-head={item.id} class:dragging={drag.id === item.id}>
+  <DragHandle id={item.id} label={displayName(item)} />
   <input
     id={nameInputId(item.id)}
     class="name"

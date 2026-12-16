@@ -16,7 +16,7 @@
   --toast: #23252c;
   --toast-action: #aab1ff;
   --shadow: 0 1px 2px rgb(20 24 40 / 0.04), 0 2px 12px rgb(20 24 40 / 0.04);
-  --amount-w: 8.4em;
+  --amount-w: 7.4em;
   --footer-h: 74px;
 
   font-family:
@@ -227,12 +227,9 @@ button:disabled {
   color: var(--accent-text);
 }
 
-.link-btn {
-  padding: 6px 0;
-  border: 0;
+.inline-icon.plain {
   background: none;
-  color: var(--accent-text);
-  font-weight: 700;
+  color: var(--muted);
 }
 
 /* rows ---------------------------------------------------------- */
@@ -240,15 +237,14 @@ button:disabled {
 .row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 50px;
 }
 
 .row .name {
   flex: 1;
   min-width: 0;
-  margin-left: -8px;
-  padding: 9px 8px;
+  padding: 9px 6px;
   border: 0;
   border-radius: 10px;
   background: transparent;
@@ -317,9 +313,123 @@ button:disabled {
   transform: scale(0.92);
 }
 
+.icon-btn.more {
+  width: 30px;
+}
+
 .icon-btn.more:hover,
 .top .icon-btn:hover {
   background: var(--field);
+}
+
+/* drag ---------------------------------------------------------- */
+
+.handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 40px;
+  margin-left: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none; /* the page must not scroll while a row is dragged */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.handle:hover {
+  color: var(--sub);
+}
+
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.dragging {
+  opacity: 0.35;
+}
+
+.folder-row.drop-into {
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+/* drawn above the ghost so the target stays visible under it */
+.drop-into-box {
+  position: fixed;
+  z-index: 46;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  pointer-events: none;
+}
+
+.drag-ghost {
+  position: fixed;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 14px 0 6px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow:
+    0 10px 30px rgb(10 14 30 / 0.22),
+    0 0 0 1px var(--line);
+  color: var(--sub);
+  font-size: 16px;
+  opacity: 0.92;
+  pointer-events: none;
+  transform: scale(1.02);
+}
+
+.drag-ghost .truncate {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.ghost-amount {
+  flex: none;
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ghost-amount.negative {
+  color: var(--negative);
+}
+
+.drop-line {
+  position: fixed;
+  z-index: 46;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+.drop-line::before {
+  position: absolute;
+  top: -3.5px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  content: '';
 }
 
 .icon-btn.fill {
@@ -347,9 +457,8 @@ button:disabled {
 }
 
 .folder-row .chevron {
-  width: 28px;
-  margin-left: -6px;
-  margin-right: -4px;
+  width: 26px;
+  margin-right: -6px;
   color: var(--sub);
 }
 
@@ -388,7 +497,7 @@ button:disabled {
 
 .children {
   margin: 0 0 6px 7px;
-  padding-left: 12px;
+  padding-left: 14px;
   border-left: 2px solid var(--line);
 }
 
@@ -676,7 +785,7 @@ button:disabled {
 
 @media (max-width: 370px) {
   :root {
-    --amount-w: 7.4em;
+    --amount-w: 6.9em;
   }
 
   .app {
