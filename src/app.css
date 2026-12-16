@@ -313,11 +313,16 @@ button:disabled {
   transform: scale(0.92);
 }
 
-.icon-btn.more {
+.icon-btn.delete {
   width: 30px;
 }
 
-.icon-btn.more:hover,
+.icon-btn.delete:hover,
+.icon-btn.delete:active {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+
 .top .icon-btn:hover {
   background: var(--field);
 }

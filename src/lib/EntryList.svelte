@@ -5,7 +5,7 @@
   import ItemRow from './ItemRow.svelte';
   import { drag } from './dnd.svelte';
   import { formatMoney } from './money';
-  import { addItem, countItems, displayName, nameInputId, totalOf, ui } from './store.svelte';
+  import { addItem, countItems, deleteEntry, displayName, nameInputId, totalOf } from './store.svelte';
   import type { Entry } from './types';
 
   let { entries }: { entries: Entry[] } = $props();
@@ -43,11 +43,12 @@
         <span class="folder-sum" class:negative={total < 0}>{formatMoney(total)}</span>
         <span class="spacer" aria-hidden="true"></span>
         <button
-          class="icon-btn more"
-          aria-label="{displayName(entry)} 메뉴"
-          onclick={() => (ui.menu = { kind: 'entry', id: entry.id })}
+          class="icon-btn delete"
+          title="폴더 삭제"
+          aria-label="{displayName(entry)} 폴더 삭제 (안의 항목 포함)"
+          onclick={() => deleteEntry(entry)}
         >
-          <Icon name="more" />
+          <Icon name="trash" size={18} />
         </button>
       </div>
       {#if entry.open}

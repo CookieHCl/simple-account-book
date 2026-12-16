@@ -5,7 +5,7 @@
   let fileInput: HTMLInputElement;
 
   function close() {
-    ui.menu = null;
+    ui.menuOpen = false;
   }
 
   async function exportBackup() {

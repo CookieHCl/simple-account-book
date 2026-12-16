@@ -80,8 +80,6 @@ export function countItems(entries: Entry[]): number {
 
 // ---------------------------------------------------------------- UI state
 
-export type Menu = { kind: 'entry'; id: string } | { kind: 'app' } | null;
-
 export interface Toast {
   key: number;
   message: string;
@@ -90,7 +88,8 @@ export interface Toast {
 }
 
 export const ui = $state({
-  menu: null as Menu,
+  /** The header's 설정 및 백업 sheet. */
+  menuOpen: false,
   toast: null as Toast | null,
 });
 
@@ -178,6 +177,12 @@ export function addFolder(list: Entry[] = budget.entries) {
 export function removeEntry(id: string) {
   const loc = locate(id);
   if (loc) loc.list.splice(loc.index, 1);
+}
+
+/** Deletes right away; the toast offers 되돌리기. */
+export function deleteEntry(entry: Entry) {
+  const what = entry.type === 'folder' ? '폴더를' : '항목을';
+  withUndo(`'${displayName(entry)}' ${what} 삭제했어요`, () => removeEntry(entry.id));
 }
 
 export function moveBy(id: string, delta: -1 | 1) {

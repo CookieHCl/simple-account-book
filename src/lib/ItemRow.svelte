@@ -4,7 +4,7 @@
   import MoneyInput from './MoneyInput.svelte';
   import { drag } from './dnd.svelte';
   import { formatDelta, formatMoney } from './money';
-  import { displayName, nameInputId, totals, ui, withUndo } from './store.svelte';
+  import { deleteEntry, displayName, nameInputId, totals, withUndo } from './store.svelte';
   import type { Item } from './types';
 
   let { item }: { item: Item } = $props();
@@ -55,11 +55,7 @@
   >
     <Icon name="fill" />
   </button>
-  <button
-    class="icon-btn more"
-    aria-label="{displayName(item)} 메뉴"
-    onclick={() => (ui.menu = { kind: 'entry', id: item.id })}
-  >
-    <Icon name="more" />
+  <button class="icon-btn delete" title="삭제" aria-label="{displayName(item)} 삭제" onclick={() => deleteEntry(item)}>
+    <Icon name="trash" size={18} />
   </button>
 </div>

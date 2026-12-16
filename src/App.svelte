@@ -2,7 +2,6 @@
   import { fade, fly } from 'svelte/transition';
   import AppMenu from './lib/AppMenu.svelte';
   import EntryList from './lib/EntryList.svelte';
-  import EntryMenu from './lib/EntryMenu.svelte';
   import Icon from './lib/Icon.svelte';
   import MoneyInput from './lib/MoneyInput.svelte';
   import Sheet from './lib/Sheet.svelte';
@@ -13,7 +12,6 @@
   // Persist every change.
   $effect(() => save());
 
-  const menuLoc = $derived(ui.menu?.kind === 'entry' ? locate(ui.menu.id) : null);
   const dragged = $derived(drag.id ? locate(drag.id)?.entry : undefined);
   const remaining = $derived(totals.remaining);
   const started = $derived(budget.salary !== 0 || budget.entries.length > 0);
@@ -22,14 +20,14 @@
   );
 
   function closeMenu() {
-    ui.menu = null;
+    ui.menuOpen = false;
   }
 </script>
 
 <div class="app">
   <header class="top">
     <h1>급여 가계부</h1>
-    <button class="icon-btn" aria-label="설정 및 백업" onclick={() => (ui.menu = { kind: 'app' })}>
+    <button class="icon-btn" aria-label="설정 및 백업" onclick={() => (ui.menuOpen = true)}>
       <Icon name="more" size={22} />
     </button>
   </header>
@@ -145,14 +143,8 @@
   {/if}
 </div>
 
-{#if ui.menu}
-  <Sheet label={ui.menu.kind === 'app' ? '설정 및 백업' : '항목 메뉴'} onclose={closeMenu}>
-    {#if ui.menu.kind === 'app'}
-      <AppMenu />
-    {:else if menuLoc}
-      {#key menuLoc.entry.id}
-        <EntryMenu loc={menuLoc} />
-      {/key}
-    {/if}
+{#if ui.menuOpen}
+  <Sheet label="설정 및 백업" onclose={closeMenu}>
+    <AppMenu />
   </Sheet>
 {/if}
