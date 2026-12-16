@@ -1,5 +1,4 @@
 import { flushSync } from 'svelte';
-import { moneyWidthCh } from './money';
 import type { Budget, Entry, Folder, Item } from './types';
 
 const STORAGE_KEY = 'simple-account-book/v1';
@@ -79,14 +78,13 @@ export function countItems(entries: Entry[]): number {
   return n;
 }
 
-/** Width (in ch, see moneyWidthCh) of the widest item amount on screen, i.e. outside closed folders. */
-export function widestAmount(entries: Entry[]): number {
-  let w = 0;
+/** Amounts of the items on screen, i.e. outside closed folders. */
+export function visibleAmounts(entries: Entry[], out: number[] = []): number[] {
   for (const e of entries) {
-    if (e.type === 'item') w = Math.max(w, moneyWidthCh(e.amount));
-    else if (e.open) w = Math.max(w, widestAmount(e.children));
+    if (e.type === 'item') out.push(e.amount);
+    else if (e.open) visibleAmounts(e.children, out);
   }
-  return w;
+  return out;
 }
 
 // ---------------------------------------------------------------- UI state

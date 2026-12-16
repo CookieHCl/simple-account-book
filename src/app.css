@@ -264,8 +264,8 @@ button:disabled {
 
 .row .money.amount {
   flex: none;
-  /* --amount-ch is set on the plan card from the widest amount; +4px of slack for the caret */
-  width: min(calc(var(--amount-ch, 6.6) * 1ch + 24px), var(--amount-max));
+  /* --amount-text-w is the widest amount, measured by .amount-sizer; +4px of slack for the caret */
+  width: min(calc(var(--amount-text-w, 4.5em) + 24px), var(--amount-max));
   padding: 9px 10px;
   border: 0;
   border-radius: 10px;
@@ -278,6 +278,22 @@ button:disabled {
   transition:
     outline-color 0.15s,
     background 0.15s;
+}
+
+/* Lays out every amount text to measure the widest; its font must match .row .money.amount. */
+.amount-sizer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .row .money.amount:focus {

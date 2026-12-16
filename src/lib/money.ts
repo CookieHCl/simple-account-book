@@ -7,16 +7,6 @@ export function formatMoney(n: number): string {
   return grouping.format(n === 0 ? 0 : n);
 }
 
-/**
- * About how wide formatMoney(n) renders, in `ch` (one digit's width). Commas and
- * the minus sign are narrower than a digit, so each counts as 0.6.
- */
-export function moneyWidthCh(n: number): number {
-  const text = formatMoney(n);
-  const digits = text.replace(/\D/g, '').length;
-  return digits + (text.length - digits) * 0.6;
-}
-
 /** Signed form for deltas: +5,000 / -5,000 */
 export function formatDelta(n: number): string {
   return (n > 0 ? '+' : '') + formatMoney(n);

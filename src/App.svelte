@@ -6,7 +6,7 @@
   import MoneyInput from './lib/MoneyInput.svelte';
   import Sheet from './lib/Sheet.svelte';
   import { drag } from './lib/dnd.svelte';
-  import { formatMoney, moneyWidthCh } from './lib/money';
+  import { formatMoney } from './lib/money';
   import {
     addFolder,
     addItem,
@@ -18,7 +18,7 @@
     totalOf,
     totals,
     ui,
-    widestAmount,
+    visibleAmounts,
   } from './lib/store.svelte';
 
   // Persist every change.
@@ -31,9 +31,12 @@
     !started ? '' : remaining > 0 ? '남음' : remaining < 0 ? '초과' : '딱 맞아요',
   );
 
-  // All amount fields share one width: as wide as the widest amount needs (room for
-  // "000,000" at least), so they line up without taking space from the names.
-  const amountCh = $derived(Math.max(moneyWidthCh(100_000), widestAmount(budget.entries)));
+  // All amount fields share one width: that of the widest amount on screen (at least
+  // "000,000"), so they line up without taking space from the names. The width is
+  // measured by rendering every amount into a hidden sizer in the fields' font, since
+  // digit widths differ between phone fonts.
+  const amountTexts = $derived([...new Set(['000,000', ...visibleAmounts(budget.entries).map(formatMoney)])]);
+  let amountTextWidth = $state(0);
 
   function closeMenu() {
     ui.menuOpen = false;
@@ -56,7 +59,14 @@
     </div>
   </section>
 
-  <section class="card plan" aria-labelledby="plan-title" style:--amount-ch={amountCh}>
+  <section
+    class="card plan"
+    aria-labelledby="plan-title"
+    style:--amount-text-w={amountTextWidth ? `${amountTextWidth}px` : null}
+  >
+    <div class="amount-sizer" aria-hidden="true" bind:clientWidth={amountTextWidth}>
+      {#each amountTexts as text (text)}<div>{text}</div>{/each}
+    </div>
     <div class="plan-head">
       <h2 id="plan-title">지출</h2>
       {#if budget.entries.length > 0}
